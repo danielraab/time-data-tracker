@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.11.0] - 2026-12-02
+
 ### Added
 
 - **`pnpm db:up` / `pnpm db:down`**: start or stop a local CouchDB for development.
@@ -25,6 +27,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`.env.example` targets the host**: `COUCHDB_URL=http://localhost:5984`, and the
   `SMTP_*` values are commented out (they previously pointed at the dev container's
   `couchdb` / `mailpit` hostnames).
+
+### Fixed
+
+- **Generic OAuth (Authentik) sign-in with better-auth 1.7**: generic OAuth providers
+  are now registered as regular social providers, so sign-in goes through
+  `signIn.social`. **The OAuth callback URL moved to `/api/auth/callback/<id>`**:
+  update the redirect URI configured in your identity provider (see `.env.example`).
+- **Production build failed with better-sqlite3 13**: the instrumentation hook's
+  Node-only startup work moved to `instrumentation-node.ts` and is skipped in the
+  Edge runtime, so the Edge bundle no longer tries to resolve the native binding.
+  SQLite migrations still run at startup when `NEXT_RUNTIME` is unset.
+
+### Dependencies
+
+- Next.js 16.2 to 16.4.6, React 19.3.1, better-auth 1.7.28, better-sqlite3 13.2.0
+  (ships its own prebuilt binaries, no `prebuild-install`), nodemailer 10,
+  TypeScript 6, Vitest 5, `@types/node` 22, plus minor and patch updates.
+- GitHub Actions bumped; Dependabot configured for npm and GitHub Actions updates.
 
 ## [1.10.1] - 2026-08-20
 
