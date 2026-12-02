@@ -53,6 +53,9 @@ TiDaTra (Time & Data Tracker) is an **offline-first PWA** for recording time ser
 
 ## Conventions
 
+- **Frontend changes**: invoke the `frontend-design` skill (plugin
+  `frontend-design@anthropic-plugin-directory`) before every UI/frontend change —
+  new components, layout or styling tweaks, and redesigns alike.
 - Server Components by default; add `"use client"` only when a component needs browser
   APIs, state, or PouchDB. Note PouchDB and geolocation are client-only.
 - Keep all PouchDB/CouchDB access behind a dedicated client-side data layer; do not call
