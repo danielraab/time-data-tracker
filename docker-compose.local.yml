@@ -1,0 +1,42 @@
+# Local development services for `pnpm dev` on the host: CouchDB and Mailpit.
+# The app itself is not part of this stack.
+#
+# Usage (or via `pnpm db:up` / `pnpm db:down`):
+#   docker compose -f docker-compose.local.yml up -d --wait
+#   docker compose -f docker-compose.local.yml down      # -v also wipes the data volume
+#
+# Ports are bound to 127.0.0.1 so the dev credentials are not exposed to the LAN:
+#   CouchDB       http://localhost:5984   (admin UI: /_utils)
+#   Mailpit SMTP  localhost:1025
+#   Mailpit UI    http://localhost:8025
+services:
+  couchdb:
+    image: couchdb:3
+    restart: unless-stopped
+    environment:
+      COUCHDB_USER: ${COUCHDB_USER:-admin}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:-password}
+    ports:
+      - "127.0.0.1:5984:5984"
+    volumes:
+      - couchdb-data:/opt/couchdb/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -sf
+        - http://localhost:5984/_up
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  couchdb-data:

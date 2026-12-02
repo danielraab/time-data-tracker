@@ -62,20 +62,24 @@ cp .env.example .env
 
 For purely local development you only need `DATABASE_URL` (defaults to a local SQLite
 file) and `BETTER_AUTH_SECRET`. OAuth values are optional — leave them blank to disable
-those sign-in methods. Leave `SMTP_HOST` unset locally: magic-link URLs are then printed
-to the `pnpm dev` console instead of being emailed.
+those sign-in methods. The example `SMTP_HOST=localhost` / `SMTP_PORT=1025` sends
+magic-link emails to the local Mailpit (next step). Unset `SMTP_HOST` to print the
+links to the `pnpm dev` console instead.
 
-### 3. Start CouchDB
+### 3. Start CouchDB and Mailpit
 
 ```bash
-pnpm db:up     # start CouchDB in the background (waits until healthy)
-pnpm db:down   # stop it (`pnpm db:down -v` also wipes the data volume)
+pnpm db:up     # start CouchDB + Mailpit in the background (waits until ready)
+pnpm db:down   # stop them (`pnpm db:down -v` also wipes the data volume)
 ```
 
-This starts the `couchdb` service from the production `docker-compose.yml`, with
-`docker-compose.dev.yml` publishing it on `http://127.0.0.1:5984`. Credentials come from
-`COUCHDB_USER` / `COUCHDB_PASSWORD` in your `.env` (`admin` / `password` in the example).
-The CouchDB admin UI is at http://localhost:5984/\_utils.
+This starts `docker-compose.local.yml`, bound to `127.0.0.1` only:
+
+- **CouchDB** on http://localhost:5984 (admin UI at http://localhost:5984/\_utils).
+  Credentials come from `COUCHDB_USER` / `COUCHDB_PASSWORD` in your `.env`
+  (`admin` / `password` in the example).
+- **Mailpit** SMTP on `localhost:1025`, web UI at http://localhost:8025. With the
+  example `.env`, magic-link emails land there.
 
 To use your own CouchDB instead, point `COUCHDB_URL` at it.
 
@@ -87,6 +91,19 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000).
 
+### Testing the Docker image locally
+
+`docker-compose.dev.yml` runs the full stack (app, CouchDB) with the app image
+built from the local `Dockerfile` instead of pulled from GHCR:
+
+```bash
+docker compose -f docker-compose.dev.yml up -d --build
+docker compose -f docker-compose.dev.yml down
+```
+
+It reads `BETTER_AUTH_URL`, `BETTER_AUTH_SECRET`, `COUCHDB_*` and `SMTP_*` from `.env`
+and runs as a separate Compose project (`tidatra-dev`).
+
 ## Scripts
 
 | Command        | Description                  |
@@ -96,12 +113,12 @@ Open [http://localhost:3000](http://localhost:3000).
 | `pnpm start`   | Run the production build     |
 | `pnpm lint`    | Run ESLint                   |
 | `pnpm test`    | Run the Vitest test suite    |
-| `pnpm db:up`   | Start local CouchDB (Docker) |
-| `pnpm db:down` | Stop local CouchDB           |
+| `pnpm db:up`   | Start local CouchDB + Mailpit (Docker) |
+| `pnpm db:down` | Stop local CouchDB + Mailpit           |
 
 ## Self-hosting
 
-The included `docker-compose.yml` runs the app and CouchDB together. No separate
+The included `docker-compose.prod.yml` runs the app and CouchDB together. No separate
 database server or build step is required — just Docker and a `.env` file.
 
 ### Prerequisites
@@ -162,9 +179,12 @@ AUTHENTIK_ISSUER=https://auth.your-domain.com/application/o/tidatra
 ### 2. Start the stack
 
 ```bash
-docker compose up -d
-docker compose logs -f   # optional: tail logs
+docker compose -f docker-compose.prod.yml up -d
+docker compose -f docker-compose.prod.yml logs -f   # optional: tail logs
 ```
+
+Tip: add `COMPOSE_FILE=docker-compose.prod.yml` to `.env` and the `-f` flag can be
+dropped from every command.
 
 The app is now available on `http://localhost:3000` (or the `TIDATRA_PORT` you chose).
 Put a reverse proxy (nginx, Caddy, Traefik, …) in front to terminate TLS.
@@ -172,8 +192,8 @@ Put a reverse proxy (nginx, Caddy, Traefik, …) in front to terminate TLS.
 ### 3. Update to a newer release
 
 ```bash
-docker compose pull
-docker compose up -d
+docker compose -f docker-compose.prod.yml pull
+docker compose -f docker-compose.prod.yml up -d
 ```
 
 ### Services and volumes

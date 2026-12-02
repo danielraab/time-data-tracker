@@ -1,12 +1,99 @@
-# Local development override: publishes the CouchDB from docker-compose.yml on
-# the loopback interface so `pnpm dev` on the host can reach it.
+# TiDaTra dev stack: same services as docker-compose.prod.yml, but the app image
+# is built from the local Dockerfile instead of pulled from GHCR. Use it to test
+# the production build of the current working tree.
 #
-# Never loaded automatically. Use it explicitly (or via `pnpm db:up`):
+# Usage:
+#   docker compose -f docker-compose.dev.yml up -d --build   # (re)build and start
+#   docker compose -f docker-compose.dev.yml logs -f         # tail logs
+#   docker compose -f docker-compose.dev.yml down            # stop (-v also wipes volumes)
 #
-#   docker compose -f docker-compose.yml -f docker-compose.dev.yml up -d couchdb
+# Runs as its own Compose project (tidatra-dev) with separate containers,
+# network and volumes, so it never touches a prod or `pnpm db:up` stack.
+# Change the published port via TIDATRA_PORT in .env (default 3000).
 #
-# Bound to 127.0.0.1 so the dev admin credentials are not exposed to the LAN.
+name: tidatra-dev
+
 services:
-  couchdb:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: tidatra:dev
+    container_name: tidatra-dev
+    restart: unless-stopped
     ports:
-      - "127.0.0.1:5984:5984"
+      - "${TIDATRA_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      DATABASE_URL: /app/data/tidatra.db
+      BETTER_AUTH_URL: ${BETTER_AUTH_URL:?BETTER_AUTH_URL is required}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?BETTER_AUTH_SECRET is required}
+      COUCHDB_URL: http://couchdb:5984
+      COUCHDB_USER: ${COUCHDB_USER:-admin}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:?COUCHDB_PASSWORD is required}
+      # SMTP (magic-link email) — leave blank to disable
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-}
+      SMTP_SECURE: ${SMTP_SECURE:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      # Analytics snippets — leave blank to disable
+      ANALYTICS_HEAD_SNIPPET: ${ANALYTICS_HEAD_SNIPPET:-}
+      ANALYTICS_BODY_SNIPPET: ${ANALYTICS_BODY_SNIPPET:-}
+      # OAuth providers — leave blank to disable
+      GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+      GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      AUTHENTIK_CLIENT_ID: ${AUTHENTIK_CLIENT_ID:-}
+      AUTHENTIK_CLIENT_SECRET: ${AUTHENTIK_CLIENT_SECRET:-}
+      AUTHENTIK_ISSUER: ${AUTHENTIK_ISSUER:-}
+    depends_on:
+      couchdb:
+        condition: service_healthy
+    volumes:
+      - tidatra-data:/app/data
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://localhost:3000/').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - default
+
+  couchdb:
+    image: couchdb:3
+    container_name: tidatra-dev-couchdb
+    restart: unless-stopped
+    environment:
+      COUCHDB_USER: ${COUCHDB_USER:-admin}
+      COUCHDB_PASSWORD: ${COUCHDB_PASSWORD:?COUCHDB_PASSWORD is required}
+    volumes:
+      - couchdb-data:/opt/couchdb/data
+    healthcheck:
+      test:
+        - CMD
+        - curl
+        - -sf
+        - http://localhost:5984/_up
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - default
+
+networks:
+  default:
+    name: tidatra-dev-network
+
+volumes:
+  tidatra-data:
+  couchdb-data:

@@ -62,8 +62,11 @@ TiDaTra (Time & Data Tracker) is an **offline-first PWA** for recording time ser
   it directly from UI components.
 - Environment variables: see `.env.example`. Anything browser-exposed must be prefixed
   `NEXT_PUBLIC_`. Never commit real secrets.
-- Local CouchDB: `pnpm db:up` (root `docker-compose.yml` + `docker-compose.dev.yml`)
-  on `localhost:5984`. Development runs directly on the host (Node 22, pnpm, Docker).
+- Compose files: `docker-compose.local.yml` (CouchDB `localhost:5984` + Mailpit
+  `localhost:1025`/`8025`, no app — `pnpm db:up`/`db:down`), `docker-compose.dev.yml`
+  (full stack, app image built from the local `Dockerfile`), `docker-compose.prod.yml`
+  (full stack, published GHCR image). Development runs `pnpm dev` directly on the host
+  (Node 22, pnpm, Docker).
 
 ## Commands
 

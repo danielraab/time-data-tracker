@@ -6,6 +6,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **Compose files split by purpose**. **`docker-compose.yml` is now
+  `docker-compose.prod.yml`**: self-hosters run
+  `docker compose -f docker-compose.prod.yml up -d`, or set
+  `COMPOSE_FILE=docker-compose.prod.yml` in `.env`. The Compose project name and volumes
+  are unchanged, so existing data is kept.
+- **`pnpm db:up` uses the new `docker-compose.local.yml`**: CouchDB on
+  `127.0.0.1:5984` plus Mailpit (SMTP `127.0.0.1:1025`, UI `127.0.0.1:8025`), no app.
+  `.env.example` now points `SMTP_HOST` / `SMTP_PORT` at it. Existing local CouchDB data
+  is kept (same volume).
+- **`docker-compose.dev.yml` is now a full stack** (app, CouchDB) that builds
+  the app image from the local `Dockerfile`, as the separate Compose project
+  `tidatra-dev`. It replaces the old port-only override.
+
 ## [1.11.0] - 2026-12-02
 
 ### Added
