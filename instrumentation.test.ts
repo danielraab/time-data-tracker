@@ -44,4 +44,15 @@ describe("instrumentation register", () => {
     expect(getAuth).not.toHaveBeenCalled();
     expect(runMigrations).not.toHaveBeenCalled();
   });
+
+  it("skips initialization in the Edge runtime", async () => {
+    process.env.NEXT_RUNTIME = "edge";
+
+    const { register } = await import("./instrumentation");
+
+    await register();
+
+    expect(getAuth).not.toHaveBeenCalled();
+    expect(ensureSystemDbs).not.toHaveBeenCalled();
+  });
 });
