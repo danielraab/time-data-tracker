@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.0] - 2026-12-09
+
 ### Changed
 
 - **Compose files split by purpose**. **`docker-compose.yml` is now
@@ -20,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`docker-compose.dev.yml` is now a full stack** (app, CouchDB) that builds
   the app image from the local `Dockerfile`, as the separate Compose project
   `tidatra-dev`. It replaces the old port-only override.
+
+### Dependencies
+
+- Next.js and `eslint-config-next` 16.5.0, better-auth 1.7.29, lucide-react 1.87.0,
+  nodemailer 10.6.3, tailwind-merge 3.7.3, `@types/better-sqlite3` 9.6.0.
+- Dependabot PRs are now auto-assigned, with update cooldowns for all ecosystems.
 
 ## [1.11.0] - 2026-12-02
 
