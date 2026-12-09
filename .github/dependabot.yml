@@ -11,6 +11,8 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Vienna"
+    assignees:
+      - "danielraab"
     # pnpm rejects lockfile entries younger than its minimumReleaseAge (1 day) in
     # `pnpm install --frozen-lockfile`. Waiting longer than that keeps PRs from
     # failing CI right after a release.
@@ -48,6 +50,10 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Vienna"
+    assignees:
+      - "danielraab"
+    cooldown:
+      default-days: 3
     commit-message:
       prefix: "chore(ci)"
     groups:
@@ -62,6 +68,10 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Vienna"
+    assignees:
+      - "danielraab"
+    cooldown:
+      default-days: 3
     commit-message:
       prefix: "chore(docker)"
     ignore:
@@ -76,5 +86,9 @@ updates:
       day: "monday"
       time: "06:00"
       timezone: "Europe/Vienna"
+    assignees:
+      - "danielraab"
+    cooldown:
+      default-days: 3
     commit-message:
       prefix: "chore(docker)"
