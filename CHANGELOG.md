@@ -6,6 +6,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.1] - 2026-12-21
+
+### Security
+
+- `cross-spawn` is forced to `^7.1.1` via a pnpm override (it came in through ESLint at
+  7.0.6), fixing command/argument injection on Windows (GHSA alerts #113, #115, #116).
+
+### Dependencies
+
+- Next.js and `eslint-config-next` 16.5.3, lucide-react 1.94.0, nodemailer 10.6.7,
+  radix-ui 1.9.1, tw-animate-css 1.5.0, `@types/node` 22.20.8, `@types/react` 19.3.4.
+
 ## [1.12.0] - 2026-12-09
 
 ### Changed
