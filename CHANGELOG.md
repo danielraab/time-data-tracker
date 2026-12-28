@@ -6,6 +6,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.2] - 2026-12-28
+
+### Dependencies
+
+- better-auth 1.7.32, lucide-react 1.96.0, nodemailer 10.6.11.
+
 ## [1.12.1] - 2026-12-21
 
 ### Security
