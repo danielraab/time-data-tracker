@@ -15,14 +15,14 @@
     "db:down": "docker compose -f docker-compose.local.yml down"
   },
   "dependencies": {
-    "better-auth": "^1.7.29",
+    "better-auth": "^1.7.32",
     "better-sqlite3": "^13.2.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
-    "lucide-react": "^1.94.0",
+    "lucide-react": "^1.96.0",
     "next": "16.5.3",
-    "nodemailer": "^10.6.7",
+    "nodemailer": "^10.6.11",
     "pouchdb-browser": "^9.0.0",
     "pouchdb-find": "^9.0.0",
     "radix-ui": "^1.9.1",
