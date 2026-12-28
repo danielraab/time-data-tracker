@@ -6,6 +6,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.12.3] - 2026-12-28
+
+### Security
+
+- Patched versions of three transitive development dependencies are forced via pnpm
+  overrides, resolving all 14 open Dependabot alerts: `vite` 8.4.6 (through Vitest),
+  `js-yaml` 4.3.3 and `brace-expansion` 1.1.22 (both through ESLint).
+
 ## [1.12.2] - 2026-12-28
 
 ### Dependencies
